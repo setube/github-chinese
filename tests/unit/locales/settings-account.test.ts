@@ -465,6 +465,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 许可、付款、其他计费详细信息、教育福利
   {
     hits: [
+      ['Refund for F9409051', '退款：F9409051'],
+      ['Refund for AB-123456', '退款：AB-123456']
+    ],
+    misses: ['Refund for ', 'Refund for invoice 123']
+  },
+  {
+    hits: [
       ['In addition to your personal account, you manage 3 organizations.', '除个人帐户外，你还管理 3 个组织。'],
       ['In addition to your personal account, you manage 1 organization.', '除个人帐户外，你还管理 1 个组织。']
     ],
@@ -480,6 +487,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       [
         "You've cancelled your subscription to Codecov. This plan change will take effect on Nov 1, 2025.",
         '你已取消订阅 Codecov。此计划变更将于 2025年11月1日生效。'
+      ],
+      [
+        "You've cancelled your subscription to GitHub Copilot Pro. This plan change will take effect on 2027-01-12.",
+        '你已取消订阅 GitHub Copilot 专业版。此计划变更将于 2027年1月12日生效。'
+      ],
+      [
+        "You've cancelled your subscription to Free for Docker for GitHub Copilot. This plan change will take effect on 2027-01-01.",
+        '你已取消订阅 Docker for GitHub Copilot 的免费版。此计划变更将于 2027年1月1日生效。'
       ]
     ],
     misses: ["You've cancelled your subscription to Copilot Pro."]
@@ -626,7 +641,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Current usage for Oct 1 - Oct 31, 2025.']
   },
   {
-    hits: [['Resets in 5 days on Nov 1, 2025', '5天后于 2025年11月1日重置']],
+    hits: [
+      ['Resets in 5 days on Nov 1, 2025', '5天后于 2025年11月1日重置'],
+      ['Resets in 20 days on Jan 1, 2027 UTC', '20天后于 2027年1月1日 UTC 重置']
+    ],
     misses: ['Resets in 5 days']
   },
   {
@@ -725,7 +743,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['Actions macOS 3-core', '操作 macOS 3 核'],
       ['Actions Linux 4-core', '操作 Linux 4 核'],
-      ['Actions Windows 8-core', '操作 Windows 8 核']
+      ['Actions Windows 8-core', '操作 Windows 8 核'],
+      ['Actions Linux Advanced 2-core', '操作 Linux 高级 2 核'],
+      ['Actions Windows ARM 64-core', '操作 Windows ARM 64 核'],
+      ['Actions Linux GPU 4-core', '操作 Linux GPU 4 核']
     ],
     misses: ['Actions macOS', 'Actions Linux 4-core ARM']
   },
@@ -1013,6 +1034,27 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ["The usage report will be emailed when it's ready."]
   },
   // 计费补漏：保留用量小数精度、核数和仓库标识
+  {
+    hits: [
+      ['137.72 compute-sec', '137.72 计算秒'],
+      ['1,234.567 compute-sec', '1,234.567 计算秒']
+    ],
+    misses: ['1,23 compute-sec', 'compute-sec']
+  },
+  {
+    hits: [
+      ['513.09 GB-sec', '513.09 GB·秒'],
+      ['0 GB-sec', '0 GB·秒']
+    ],
+    misses: ['0. GB-sec', 'GB-sec']
+  },
+  {
+    hits: [
+      ['/ $0 budget', '/ $0 预算'],
+      ['/ $1,234.50 budget', '/ $1,234.50 预算']
+    ],
+    misses: ['/ unlimited budget', '/ $ budget']
+  },
   {
     hits: [
       ['2025 (All times in UTC)', '2025年（所有时间均为 UTC）'],

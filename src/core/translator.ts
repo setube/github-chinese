@@ -803,6 +803,15 @@ export function createTranslator(options: TranslatorOptions): Translator {
     )
       return false
     if (pages.includes('git-guides') && safeMatches(element, 'main.font-mktg > div.git-guide[data-hpc]')) return true
+    // 工作流编辑器的官方文档面板；市场结果、文件预览及正文中的同名结构仍跳过。
+    if (
+      pages.includes('code') &&
+      /^\/[^/]+\/[^/]+\/(?:new|edit)\//.test(host.location.pathname) &&
+      safeMatches(element, '[class*="ServerSideDocumentation-"][class*="VerifiedHTMLBox"]') &&
+      element.parentElement?.getAttribute('data-testid') === 'editor-side-panel' &&
+      element.querySelector('a[href="https://docs.github.com/articles/configuring-workflows"]')
+    )
+      return true
     const panel = element.closest('[role="tabpanel"]')
     if (panel !== null && isFeaturePreviewPanel(panel)) return true
     if (
@@ -4072,6 +4081,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
 
   const auditDetailsTables = new Map<Element, Set<Text>>()
   const auditDetailsSelector = 'table.entry-details-table'
+  const auditReviewEfforts = new Set(['high', 'auto', 'unset'])
   /** 同一个原文只在含义明确的字段中作为枚举翻译，权限串、名称和各类 ID 不参与。 */
   const auditDetailsEnums: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ...[
@@ -4083,10 +4093,22 @@ export function createTranslator(options: TranslatorOptions): Translator {
       'required',
       'old_required',
       'exclude_cost_center_usage',
+      'limited_availability',
+      'updated_patterns',
+      'updated_github_owned_allowed',
+      'updated_verified_allowed',
+      'updated_allowed_types',
+      'updated_access_policy',
       'workflow_permission_can_approve_pr_value'
     ].map(key => [key, new Set(['true', 'false'])] as const),
     ['programmatic_access_type', new Set(['personal access tokens (classic)'])],
     ['owner_type', new Set(['User'])],
+    ['actor_type', new Set(['user'])],
+    ['ruleset_source_type', new Set(['Repository'])],
+    ['ruleset_enforcement', new Set(['disabled', 'active', 'evaluate'])],
+    ['repository_selection', new Set(['all', 'selected'])],
+    ['visibility', new Set(['public', 'private', 'internal'])],
+    ['previous_visibility', new Set(['public', 'private', 'internal'])],
     ['property_type', new Set(['repository'])],
     ['runner_group_name', new Set(['Default'])],
     ['enablement', new Set(['business'])],
@@ -4094,7 +4116,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     ['alert_enabled', new Set(['true', 'false'])],
     ['operation_type', new Set(['access', 'authentication', 'create', 'modify', 'remove', 'restore', 'transfer'])],
     ['status', new Set(['success'])],
-    ['target_type', new Set(['Repo', 'CustomerResource'])],
+    ['target_type', new Set(['Repo', 'CustomerResource', 'repository'])],
     ['budget_limit_type', new Set(['PreventFurtherUsage'])],
     ['pricing_target_type', new Set(['ProductPricing', 'BundlePricing'])],
     ['enforcement', new Set(['none'])],
@@ -4116,7 +4138,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
     ['security_configuration_secret_scanning_delegated_bypass', new Set(['none', 'enabled', 'disabled', 'not_set', 'true', 'false'])],
     ['security_configuration_secret_scanning_extended_metadata', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
     ['security_configuration_secret_scanning_generic_secrets', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
-    ['security_configuration_secret_scanning_generic_secrets_push_protection', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    [
+      'security_configuration_secret_scanning_generic_secrets_push_protection',
+      new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])
+    ],
     ['security_configuration_secret_scanning_non_provider_patterns', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
     ['security_configuration_secret_scanning_push_protection', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
     ['security_configuration_secret_scanning_validity_checks', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])]
@@ -4154,6 +4179,21 @@ export function createTranslator(options: TranslatorOptions): Translator {
     const previous = auditDetailsTables.get(table)
     const written = new Set<Text>()
     if (isAuditDetailsTable(table)) {
+      // current_value/previous_value 在不同事件中可承载用户数据，审查力度只在该事件中译出。
+      const reviewEffortEvent = [...table.querySelectorAll('tr')].some(row => {
+        if (row.closest('table') !== table || row.children.length !== 2) return false
+        const key = auditDetailsText(row.children[0]!)
+        const value = auditDetailsText(row.children[1]!)
+        if (key === null || value === null) return false
+        const keySource = sourceOf(key)
+        const valueSource = sourceOf(value)
+        return (
+          keySource !== CONTESTED &&
+          valueSource !== CONTESTED &&
+          keySource.trim() === 'action' &&
+          valueSource.trim() === 'copilot.code_review_effort_default_changed'
+        )
+      })
       for (const row of table.querySelectorAll('tr')) {
         if (row.closest('table') !== table || row.children.length !== 2) continue
         const header = row.children[0]!
@@ -4173,7 +4213,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
         const key = normalizeText(keySource)
         // GitHub 用 <em>nil</em> 渲染空值；普通用户名或名称中的 nil 保留原文。
         const nilPlaceholder = node.parentElement?.localName === 'em' && node.parentElement.parentElement === value
-        const enumeration = auditDetailsEnums.get(key)
+        const enumeration =
+          reviewEffortEvent && (key === 'current_value' || key === 'previous_value') ? auditReviewEfforts : auditDetailsEnums.get(key)
         const source = sourceOf(node)
         if (source === CONTESTED) continue
         const normalized = normalizeText(source)

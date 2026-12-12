@@ -41,6 +41,10 @@ const CLIENT_NAMES: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'You recently revoked a session. If you believe your password may have been compromised, we strongly recommend that you':
+      '你最近撤銷了一個工作階段。如果你認為密碼可能已洩漏，我們強烈建議你',
+    'change your password and setup two-factor authentication': '變更密碼並設定雙因素驗證',
+    '. Changing your password will sign you out of all devices.': '。變更密碼將使你登出所有裝置。',
     // 网页会话
     'Web sessions': '網頁工作階段',
     'This is a list of devices that have logged into your account. Revoke any sessions that you do not recognize.':

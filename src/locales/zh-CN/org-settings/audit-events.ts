@@ -54,10 +54,57 @@ export default {
     admin: '管理员'
   },
   contextual: [
+    [
+      '.audit-log-details-cont > .actor-and-action + div .context:not(:has(a))',
+      {
+        'no entities': '无实体',
+        'all entities': '所有实体',
+        public: '公共',
+        private: '专用',
+        internal: '内部'
+      }
+    ],
+    ['.audit-log-details-cont > .actor-and-action + div .context', { 'Agent Secrets': '智能体机密' }],
     // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
     [
       '.entry-details-table th',
       {
+        actor_type: '参与者类型',
+        business_id: '企业 ID',
+        current_value: '当前值',
+        previous_value: '原值',
+        repository: '存储库',
+        repository_id: '存储库 ID',
+        explanation: '说明',
+        repositories_removed: '移除的存储库',
+        repositories_removed_names: '移除的存储库名称',
+        repository_selection: '存储库选择范围',
+        topic: '主题',
+        request_category: '请求类别',
+        application_client_id: '应用客户端 ID',
+        emoji: '表情符号',
+        limited_availability: '忙碌状态',
+        message: '消息',
+        limit: '限额',
+        policy: '策略',
+        updated_patterns: '已更新模式',
+        updated_github_owned_allowed: '已更新允许 GitHub 所有的操作',
+        updated_verified_allowed: '已更新允许已验证的操作',
+        updated_allowed_types: '已更新允许的类型',
+        updated_access_policy: '已更新访问策略',
+        invitee: '受邀者',
+        inviter: '邀请者',
+        ruleset_conditions_updated: '已更新的规则集条件',
+        ruleset_enforcement: '规则集实施状态',
+        ruleset_id: '规则集 ID',
+        ruleset_name: '规则集名称',
+        ruleset_source_type: '规则集来源类型',
+        previous_visibility: '原可见性',
+        repositories_added: '添加的存储库',
+        repositories_added_names: '添加的存储库名称',
+        sandbox_id: '沙盒 ID',
+        environment_name: '环境名称',
+        key: '键',
         actor_ip: '参与者 IP',
         enforcement: '强制实施',
         security_configuration_name: '安全配置名称',
@@ -182,6 +229,18 @@ export default {
     [
       '.entry-details-table td',
       {
+        user: '用户',
+        Repository: '存储库',
+        high: '最高',
+        auto: '自适应',
+        unset: '未设置',
+        all: '全部',
+        selected: '选定',
+        public: '公共',
+        private: '专用',
+        internal: '内部',
+        active: '已启用',
+        evaluate: '评估',
         none: '无',
         not_set: '未设置',
         disabled: '已禁用',
@@ -254,17 +313,54 @@ export default {
     ]
   ],
   inline: [
+    ['Copilot review effort default changed from {} to {} for the {} repository', 'Copilot 默认审查力度从 {} 更改为 {} 适用于 {} 存储库'],
+    ['Set actions cache retention duration to {}.', '将操作缓存保留期限设置为 {}。'],
+    ['Set actions cache storage limit to {}.', '将操作缓存存储限额设置为 {}。'],
+    [/^Workflow unpinned (\d+) on \{\}$/, '取消置顶了工作流 $1 所属存储库为 {}'],
+    [/^Workflow pinned (\d+) on \{\}$/, '置顶了工作流 $1 所属存储库为 {}'],
+    [
+      'Set policy to not require approval for private fork pull request workflows for {}.',
+      '将 {} 的专用复刻拉取请求工作流策略设置为无需批准。'
+    ],
+    [
+      'Updated allowed actions and workflows to local actions and workflows for {}',
+      '将允许的操作和工作流更新为仅限本地操作和工作流 适用于 {}'
+    ],
+    ['Updated Actions access permissions from {} to all entities for {}', '将操作访问权限从 {} 更新为所有实体 适用于 {}'],
+    ['Updated Actions access permissions from {} to no entities for {}', '将操作访问权限从 {} 更新为无实体 适用于 {}'],
+    ['canceled invitation for {} to {}', '取消了向 {} 发出的邀请 所属存储库为 {}'],
+    ['invited {} to {}', '邀请了 {} 加入 {}'],
+    ['Transferred {} to {}', '将 {} 转移至 {}'],
+    ['Added {} to the {} repository with write permission', '将 {} 添加到 {} 存储库并授予写入权限'],
+    ['Changed {} from {} to {}', '将 {} 的可见性从 {} 更改为 {}'],
+    ['Unblocked {} on the {} repository', '解除了对 {} 的阻止 所属存储库为 {}'],
+    ['Deleted environment {}', '删除了环境 {}'],
+    ['Removed secret {} for {}', '移除了机密 {} 所属环境为 {}'],
+    ['Created a secret {} for {}', '创建了机密 {} 所属环境为 {}'],
+    ['Updated the {} secret {}', '更新了 {} 中的机密 {}'],
+    ['Created the {} secret {}', '创建了 {} 中的机密 {}'],
+    [/^Removed the \{\} secret (COPILOT_MCP_[A-Z0-9_]+)$/, '移除了 {} 中的机密 $1'],
+    ['Removed the {} secret {}', '移除了 {} 中的机密 {}'],
     ['Updated immutable releases settings policy from {} to {} for {}', '已将不可变发行版设置策略从 {} 更新为 {} 所属组织为 {}'],
 
     // 组织审核日志事件：组织名和配置名由链接或 span 单独承载，整句翻译以正确处理介词 in。
     ['Updated {} in {} organization', '更新了 {} 所属组织为 {}'],
     ['Created {} in {} organization', '创建了 {} 所属组织为 {}'],
-    ['{} updated to default configuration for new public repositories in {} organization', '{} 已更新为新建公共存储库的默认配置 适用于 {} 组织'],
-    ['{} updated to default configuration for new private and internal repositories in {} organization', '{} 已更新为新建专用和内部存储库的默认配置 适用于 {} 组织'],
+    [
+      '{} updated to default configuration for new public repositories in {} organization',
+      '{} 已更新为新建公共存储库的默认配置 适用于 {} 组织'
+    ],
+    [
+      '{} updated to default configuration for new private and internal repositories in {} organization',
+      '{} 已更新为新建专用和内部存储库的默认配置 适用于 {} 组织'
+    ],
     ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新为所有新存储库的默认配置 适用于 {} 组织'],
     ['{} was removed as the default for new repositories in {} organization', '{} 已不再是 {} 组织中新建存储库的默认配置'],
     ['Updated default branch setting for new repositories in the {} organization to {}', '将 {} 组织中新建存储库的默认分支设置更新为 {}'],
-    ['Prevented the creation of public, private, and internal repositories by members of the {} organization', '禁止 {} 组织的成员创建公共、专用和内部存储库'],
+    [
+      'Prevented the creation of public, private, and internal repositories by members of the {} organization',
+      '禁止 {} 组织的成员创建公共、专用和内部存储库'
+    ],
     ['Prevented the creation of only public repositories by members of the {} organization', '禁止 {} 组织的成员仅创建公共存储库'],
     ['Allowed the creation of only public repositories by members of the {} organization', '允许 {} 组织的成员仅创建公共存储库'],
     ['Enabled forking of private repositories in the {} organization.', '已为 {} 组织启用专用存储库复刻。'],
@@ -275,8 +371,14 @@ export default {
     ['Enabled contributors only interaction limit for the {} organization', '已为 {} 组织启用仅限贡献者的互动限制'],
     ['Disabled existing users interaction limit for the {} organization', '已为 {} 组织禁用仅限现有用户的互动限制'],
     ['Enabled existing users interaction limit for the {} organization', '已为 {} 组织启用仅限现有用户的互动限制'],
-    ['Allowed the creation of only public and private repositories by members of the {} organization', '允许 {} 组织的成员仅创建公共和专用存储库'],
-    ['Changed the base repository permission setting from {} to {} for the {} organization.', '已将 {} 组织的基本存储库权限设置从 {} 更改为 {}。'],
+    [
+      'Allowed the creation of only public and private repositories by members of the {} organization',
+      '允许 {} 组织的成员仅创建公共和专用存储库'
+    ],
+    [
+      'Changed the base repository permission setting from {} to {} for the {} organization.',
+      '已将 {} 组织的基本存储库权限设置从 {} 更改为 {}。'
+    ],
     ['Removed themselves as a moderator for the {} organization', '已将自己从 {} 组织的版主中移除'],
     ['Added themselves as a moderator for the {} organization', '已将自己添加为 {} 组织的版主'],
     ['Unblocked {} from the {} organization', '将 {} 从 {} 组织中取消阻止'],

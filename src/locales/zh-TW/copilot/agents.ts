@@ -111,6 +111,10 @@ export default {
     'Play a classic Pong game in your browser': '在瀏覽器中玩經典乒乓球遊戲',
     'Search authors...': '搜尋作者...',
     'Exclude author': '排除作者',
+    'Close model picker': '關閉模型選擇器',
+    'Learn more about Compute': '瞭解運算資源',
+    'Build a drum machine': '製作一台鼓機',
+    'Create and play beats in your browser': '在瀏覽器中創作並播放節拍',
     'Do more with Copilot': '用 Copilot 完成更多工作',
     'Make Copilot a full development partner in your GitHub workflow. Upgrade to unlock more powerful tools, skills, and MCP on the web and on mobile, plus more credits to use wherever you work.':
       '讓 Copilot 成為 GitHub 工作流程中的全方位開發夥伴。升級即可在網頁版和行動版使用更強大的工具、技能與 MCP，並取得更多點數，隨時隨地展開工作。',

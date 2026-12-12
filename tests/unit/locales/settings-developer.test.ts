@@ -286,6 +286,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Update NPM_TOKEN', '更新 NPM_TOKEN']], misses: ['Update npm token'] },
 
   // Copilot：计划与使用情况
+  { hits: [['3 additional organizations', '3 个其他组织']], misses: ['3 additional organization'] },
+  { hits: [['Delete COPILOT_MCP_TOKEN', '删除 COPILOT_MCP_TOKEN']], misses: ['Delete a secret'] },
   {
     hits: [
       [
@@ -824,7 +826,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Travis CI is denied access']
   },
-  { hits: [['Successfully transferred application to octocat.', '已成功将应用转让给 octocat。']], misses: ['Successfully transferred application to'] },
+  {
+    hits: [['Successfully transferred application to octocat.', '已成功将应用转让给 octocat。']],
+    misses: ['Successfully transferred application to']
+  },
 
   // 切换令牌过期
   {

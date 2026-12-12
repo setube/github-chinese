@@ -36,6 +36,32 @@ const SECTIONS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Start using Copilot': '开始使用 Copilot',
+    'Set up Copilot in the app, your editor, or the terminal. Then customize how agents work.':
+      '在应用、编辑器或终端中设置 Copilot，然后自定义智能体的工作方式。',
+    'Try the GitHub Copilot app': '试用 GitHub Copilot 应用',
+    'Connect your IDE and CLI': '连接你的 IDE 和 CLI',
+    'Assign agents a task': '向智能体分配任务',
+    'Customize agents': '自定义智能体',
+    'From issue to merge, in one app': '从议题到合并，尽在一个应用中',
+    'Start from an issue, prompt, or PR. Then review, fix, and merge work across repos from one app.':
+      '从议题、提示词或拉取请求开始，然后在一个应用中审查、修复和合并跨存储库的工作。',
+    'Download for macOS (Silicon)': '下载 macOS（Apple 芯片）版',
+    'Copilot works where you work': 'Copilot 随处助你工作',
+    'Work in your CLI, build in your IDE, and ship on GitHub. Copilot runs across your entire toolchain.':
+      '在 CLI 中工作，在 IDE 中构建，在 GitHub 上交付。Copilot 覆盖你的整个工具链。',
+    'Set up where you work': '在你的工作环境中设置',
+    'Setup in CLI': '在 CLI 中设置',
+    'Set up in IDE': '在 IDE 中设置',
+    'Copy the Copilot CLI install command': '复制 Copilot CLI 安装命令',
+    'Delegate work to an agent': '将工作委派给智能体',
+    'Plan a well-scoped change, delegate the work to an agent, and review the results.':
+      '规划范围明确的更改，将工作委派给智能体，然后审查结果。',
+    'Start with agents': '开始使用智能体',
+    'Configure agents for your workflow': '为你的工作流配置智能体',
+    'Create custom agents with project-specific skills and context,': '使用项目专属技能和上下文创建自定义智能体，',
+    'connect MCPs': '连接 MCP 服务器',
+    'third-party agents': '第三方智能体',
     'Dependabot self-hosted runners will require Docker 23+': 'Dependabot 自托管运行器将要求使用 Docker 23 及以上版本',
     'Dependabot alerts now pause on inactive repositories': 'Dependabot 警报现在会在不活跃的存储库中暂停',
     'Manage custom pattern dry runs via REST API': '通过 REST API 管理自定义模式的试运行',
@@ -59,6 +85,8 @@ export default {
     'Billing contact email verification is now available': '账单联系邮箱验证现已可用',
     'New GitHub Apps and OAuth apps require expiring user tokens': '新建的 GitHub 应用和 OAuth 应用必须使用会过期的用户令牌',
     'Severity filters for GitHub Copilot code review': 'GitHub Copilot 代码审查的严重性筛选器',
+    'Improvements to GitHub Copilot usage reporting': 'GitHub Copilot 使用情况报告改进',
+    'GPT-6.3 Astra in GitHub Copilot': 'GitHub Copilot 中的 GPT-6.3 Astra',
     'Image generation in GitHub Copilot is generally available': 'GitHub Copilot 中的图像生成功能现已全面开放',
     'Issue statuses and repository boards preview improvements': '议题状态和存储库看板预览改进',
     'Programmatic tool calling in GitHub Copilot': 'GitHub Copilot 中的程序化工具调用',
@@ -205,6 +233,7 @@ export default {
     'Member statuses': '成员状态'
   },
   scoped: {
+    ', or use': '，或使用',
     On: '开',
     Off: '关',
     // 左侧栏

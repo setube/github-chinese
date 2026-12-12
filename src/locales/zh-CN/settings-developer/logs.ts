@@ -136,6 +136,13 @@ function parenName(name: string): string {
  */
 export default {
   static: {
+    'Commits pushed with a private email are now blocked': '现已阻止使用专用电子邮件地址推送提交',
+    'Commits pushed with a private email are no longer blocked': '不再阻止使用专用电子邮件地址推送提交',
+    'Archived the repository': '归档了存储库',
+    'Unarchived the repository': '取消归档了存储库',
+    'Cleared status': '清除了状态',
+    'Stopped sandbox': '已停止沙盒',
+    'Created sandbox': '已创建沙盒',
     // 安全日志：搜索、筛选与导出
     'Loading audit log entries…': '正在加载审核日志条目…',
     'Loading audit log entries...': '正在加载审核日志条目...',

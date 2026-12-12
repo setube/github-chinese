@@ -191,6 +191,10 @@ export default {
     write: '写入'
   },
   regexp: [
+    [
+      /^Codespace could not be created: Usage not allowed: ([\w-]+), you are out of monthly free usage or have exceeded your budget for Codespaces\. Increase your budget to continue using Codespaces\.$/,
+      '无法创建代码空间：不允许使用：$1，你的每月免费用量已用尽，或已超出代码空间预算。请提高预算以继续使用代码空间。'
+    ],
     [/^Owned by ([\w.-]+)$/, '归属于 $1'],
     [
       new RegExp(`^Last used (less than a minute ago|${TIME_SOURCE})$`),

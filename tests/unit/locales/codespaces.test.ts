@@ -30,6 +30,15 @@ interface RegExpCase {
 
 /** 按合并顺序排列（list → repo-tab → repo-rules），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [
+      [
+        'Codespace could not be created: Usage not allowed: another-user, you are out of monthly free usage or have exceeded your budget for Codespaces. Increase your budget to continue using Codespaces.',
+        '无法创建代码空间：不允许使用：another-user，你的每月免费用量已用尽，或已超出代码空间预算。请提高预算以继续使用代码空间。'
+      ]
+    ],
+    misses: ['Codespace could not be created: Usage not allowed.']
+  },
   { hits: [['Owned by octo-org', '归属于 octo-org']], misses: ['Owned by you and others'] },
   {
     hits: [

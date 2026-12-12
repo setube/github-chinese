@@ -54,10 +54,57 @@ export default {
     admin: '管理員'
   },
   contextual: [
+    [
+      '.audit-log-details-cont > .actor-and-action + div .context:not(:has(a))',
+      {
+        'no entities': '無實體',
+        'all entities': '所有實體',
+        public: '公開',
+        private: '私人',
+        internal: '內部'
+      }
+    ],
+    ['.audit-log-details-cont > .actor-and-action + div .context', { 'Agent Secrets': '代理機密' }],
     // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
     [
       '.entry-details-table th',
       {
+        actor_type: '參與者類型',
+        business_id: '企業 ID',
+        current_value: '目前值',
+        previous_value: '先前值',
+        repository: '儲存庫',
+        repository_id: '儲存庫 ID',
+        explanation: '說明',
+        repositories_removed: '移除的儲存庫',
+        repositories_removed_names: '移除的儲存庫名稱',
+        repository_selection: '儲存庫選取範圍',
+        topic: '主題',
+        request_category: '要求類別',
+        application_client_id: '應用程式用戶端 ID',
+        emoji: '表情符號',
+        limited_availability: '忙碌狀態',
+        message: '訊息',
+        limit: '限額',
+        policy: '原則',
+        updated_patterns: '已更新模式',
+        updated_github_owned_allowed: '已更新允許 GitHub 擁有的動作',
+        updated_verified_allowed: '已更新允許已驗證的動作',
+        updated_allowed_types: '已更新允許的類型',
+        updated_access_policy: '已更新存取原則',
+        invitee: '受邀者',
+        inviter: '邀請者',
+        ruleset_conditions_updated: '已更新的規則集條件',
+        ruleset_enforcement: '規則集強制執行狀態',
+        ruleset_id: '規則集 ID',
+        ruleset_name: '規則集名稱',
+        ruleset_source_type: '規則集來源類型',
+        previous_visibility: '先前可見度',
+        repositories_added: '新增的儲存庫',
+        repositories_added_names: '新增的儲存庫名稱',
+        sandbox_id: '沙箱 ID',
+        environment_name: '環境名稱',
+        key: '鍵',
         actor_ip: '參與者 IP',
         enforcement: '強制執行',
         security_configuration_name: '安全性設定名稱',
@@ -182,6 +229,18 @@ export default {
     [
       '.entry-details-table td',
       {
+        user: '使用者',
+        Repository: '儲存庫',
+        high: '最高',
+        auto: '自適應',
+        unset: '未設定',
+        all: '全部',
+        selected: '選取的',
+        public: '公開',
+        private: '私人',
+        internal: '內部',
+        active: '已啟用',
+        evaluate: '評估',
         none: '無',
         not_set: '未設定',
         disabled: '已停用',
@@ -254,17 +313,54 @@ export default {
     ]
   ],
   inline: [
+    ['Copilot review effort default changed from {} to {} for the {} repository', 'Copilot 預設審查強度從 {} 變更為 {} 適用於 {} 儲存庫'],
+    ['Set actions cache retention duration to {}.', '將動作快取保留期間設定為 {}。'],
+    ['Set actions cache storage limit to {}.', '將動作快取儲存上限設定為 {}。'],
+    [/^Workflow unpinned (\d+) on \{\}$/, '取消釘選了工作流程 $1 所屬儲存庫為 {}'],
+    [/^Workflow pinned (\d+) on \{\}$/, '釘選了工作流程 $1 所屬儲存庫為 {}'],
+    [
+      'Set policy to not require approval for private fork pull request workflows for {}.',
+      '將 {} 的私人分支提取要求工作流程原則設定為無須核准。'
+    ],
+    [
+      'Updated allowed actions and workflows to local actions and workflows for {}',
+      '將允許的動作和工作流程更新為僅限本機動作和工作流程 適用於 {}'
+    ],
+    ['Updated Actions access permissions from {} to all entities for {}', '將動作存取權限從 {} 更新為所有實體 適用於 {}'],
+    ['Updated Actions access permissions from {} to no entities for {}', '將動作存取權限從 {} 更新為無實體 適用於 {}'],
+    ['canceled invitation for {} to {}', '取消了向 {} 發出的邀請 所屬儲存庫為 {}'],
+    ['invited {} to {}', '邀請了 {} 加入 {}'],
+    ['Transferred {} to {}', '將 {} 轉移至 {}'],
+    ['Added {} to the {} repository with write permission', '將 {} 新增至 {} 儲存庫並授予寫入權限'],
+    ['Changed {} from {} to {}', '將 {} 的可見度從 {} 變更為 {}'],
+    ['Unblocked {} on the {} repository', '解除了對 {} 的封鎖 所屬儲存庫為 {}'],
+    ['Deleted environment {}', '刪除了環境 {}'],
+    ['Removed secret {} for {}', '移除了機密 {} 所屬環境為 {}'],
+    ['Created a secret {} for {}', '建立了機密 {} 所屬環境為 {}'],
+    ['Updated the {} secret {}', '更新了 {} 中的機密 {}'],
+    ['Created the {} secret {}', '建立了 {} 中的機密 {}'],
+    [/^Removed the \{\} secret (COPILOT_MCP_[A-Z0-9_]+)$/, '移除了 {} 中的機密 $1'],
+    ['Removed the {} secret {}', '移除了 {} 中的機密 {}'],
     ['Updated immutable releases settings policy from {} to {} for {}', '已將不可變發行版設定原則從 {} 更新為 {} 所屬組織為 {}'],
 
     // 組織稽核記錄事件：組織名稱和設定名稱由連結或 span 單獨承載，整句翻譯以正確處理介詞 in。
     ['Updated {} in {} organization', '更新了 {} 所屬組織為 {}'],
     ['Created {} in {} organization', '建立了 {} 所屬組織為 {}'],
-    ['{} updated to default configuration for new public repositories in {} organization', '{} 已更新為新公開儲存庫的預設設定 適用於 {} 組織'],
-    ['{} updated to default configuration for new private and internal repositories in {} organization', '{} 已更新為新私人和內部儲存庫的預設設定 適用於 {} 組織'],
+    [
+      '{} updated to default configuration for new public repositories in {} organization',
+      '{} 已更新為新公開儲存庫的預設設定 適用於 {} 組織'
+    ],
+    [
+      '{} updated to default configuration for new private and internal repositories in {} organization',
+      '{} 已更新為新私人和內部儲存庫的預設設定 適用於 {} 組織'
+    ],
     ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新為所有新儲存庫的預設設定 適用於 {} 組織'],
     ['{} was removed as the default for new repositories in {} organization', '{} 不再是 {} 組織中新建儲存庫的預設設定'],
     ['Updated default branch setting for new repositories in the {} organization to {}', '將 {} 組織中新建儲存庫的預設分支設定更新為 {}'],
-    ['Prevented the creation of public, private, and internal repositories by members of the {} organization', '禁止 {} 組織的成員建立公開、私人和內部儲存庫'],
+    [
+      'Prevented the creation of public, private, and internal repositories by members of the {} organization',
+      '禁止 {} 組織的成員建立公開、私人和內部儲存庫'
+    ],
     ['Prevented the creation of only public repositories by members of the {} organization', '禁止 {} 組織的成員僅建立公開儲存庫'],
     ['Allowed the creation of only public repositories by members of the {} organization', '允許 {} 組織的成員僅建立公開儲存庫'],
     ['Enabled forking of private repositories in the {} organization.', '已為 {} 組織啟用私人儲存庫分叉。'],
@@ -275,8 +371,14 @@ export default {
     ['Enabled contributors only interaction limit for the {} organization', '已為 {} 組織啟用僅限貢獻者的互動限制'],
     ['Disabled existing users interaction limit for the {} organization', '已為 {} 組織停用僅限現有使用者的互動限制'],
     ['Enabled existing users interaction limit for the {} organization', '已為 {} 組織啟用僅限現有使用者的互動限制'],
-    ['Allowed the creation of only public and private repositories by members of the {} organization', '允許 {} 組織的成員僅建立公開和私人儲存庫'],
-    ['Changed the base repository permission setting from {} to {} for the {} organization.', '已將 {} 組織的基本儲存庫權限設定從 {} 變更為 {}。'],
+    [
+      'Allowed the creation of only public and private repositories by members of the {} organization',
+      '允許 {} 組織的成員僅建立公開和私人儲存庫'
+    ],
+    [
+      'Changed the base repository permission setting from {} to {} for the {} organization.',
+      '已將 {} 組織的基本儲存庫權限設定從 {} 變更為 {}。'
+    ],
     ['Removed themselves as a moderator for the {} organization', '已將自己從 {} 組織的版主中移除'],
     ['Added themselves as a moderator for the {} organization', '已將自己新增為 {} 組織的版主'],
     ['Unblocked {} from the {} organization', '將 {} 從 {} 組織中解除封鎖'],

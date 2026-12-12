@@ -72,6 +72,14 @@ function upgradeTo(plan: string, rest = ''): string {
  */
 export default {
   static: {
+    'Adjust plan': '调整计划',
+    'Prioritizes versatile models forefficient everyday coding.': '优先使用通用模型，高效完成日常编码。',
+    'Prioritizes versatile models for efficient everyday coding.': '优先使用通用模型，高效完成日常编码。',
+    "This tier is not available for the user'sCopilot plan.": '用户的 Copilot 计划不支持此档位。',
+    "This tier is not available for the user's Copilot plan.": '用户的 Copilot 计划不支持此档位。',
+    'Higher token prices': '更高的额度单价',
+    'Enjoy 50% off MAI Code 2.': '使用 MAI Code 2 享五折优惠。',
+    'Model & reasoning': '模型与推理',
     // 模型选择器（输入框旁的标签：模型：<Auto>）
     'Model:': '模型：',
     'Switch model': '切换模型',
@@ -272,6 +280,10 @@ export default {
     'Try Copilot code review for 30 days free.': '免费试用 Copilot 代码审查 30 天。'
   },
   scoped: {
+    Standard: '标准',
+    Max: '最高',
+    Effort: '推理强度',
+    'Context window': '上下文窗口',
     Efficiency: '效率',
     Balance: '均衡',
     Intelligence: '智能',
@@ -323,7 +335,7 @@ export default {
     [/^(None|Low|Medium|High|Extra High|Max) \(Default\)$/, (_, effort: string) => `${EFFORT[effort] ?? effort}（默认）`],
 
     // 使用量
-    [/^([\d,]+(?:\.\d+)?) AI credits?$/, '$1 AI 额度'],
+    [/^([\d,]+(?:\.\d+)?) (AI )?credits?$/, (_, count: string, ai: string) => `${count} ${ai ?? ''}额度`],
     [/^([\d,.]+) AI credits used$/, '已使用 $1 AI 额度'],
     [/^([\d,.]+) \/ ([\d,.]+) AI credits$/, '$1 / $2 AI 额度'],
     // 会话额度使用量：输入：<1,234 tokens>
