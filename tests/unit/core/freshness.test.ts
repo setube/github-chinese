@@ -1,5 +1,5 @@
 // @vitest-environment-options { "url": "https://github.com/vuejs/core" }
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createFreshness,
   FRESHNESS_ATTRIBUTE,
@@ -52,6 +52,29 @@ function level(id: string): string | null {
   return document.getElementById(id)!.getAttribute(FRESHNESS_ATTRIBUTE)
 }
 
+function titleFormat(locale: string, timeZone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    timeZoneName: 'short',
+    timeZone
+  })
+}
+
+function searchLevels(locale: string, titles: string[], now = NOW): (string | null)[] {
+  history.replaceState(null, '', '/search?q=vue&type=repositories')
+  const rows = titles.map(
+    (title, i) =>
+      `<li>Updated <div data-inline="true" title="2000年1月1日 00:00 (UTC)"><span id="result-${i}" title="${title}">Sample text</span></div></li>`
+  )
+  document.body.innerHTML = `<div data-testid="results-list">${rows.join('')}</div>`
+  marker = createFreshness(document, { active: () => active, config: () => config, now: () => now, locale })
+  return titles.map((_, i) => level(`result-${i}`))
+}
+
 function styleCount(): number {
   return document.querySelectorAll('style#gcn-freshness-style').length
 }
@@ -95,6 +118,7 @@ beforeEach(() => {
 afterEach(() => {
   marker?.stop()
   marker = undefined
+  vi.unstubAllEnvs()
   document.head.innerHTML = ''
   document.body.innerHTML = ''
 })
@@ -234,9 +258,9 @@ describe('更新时间着色', () => {
   it('搜索结果兼容多种语言和时区的 title、繁体空格、自动加载的圆括号时区、括号双语与尾斜杠路径', () => {
     history.replaceState(null, '', '/search/?q=vue&type=repositories')
     document.body.innerHTML = `<div data-testid="results-list">
-      <li><span>更新于 <div data-inline="true" title="2026年10月10日 13:00 (UTC)">
-        <span id="ssr-utc-fresh" title="2026年10月10日 13:00 (UTC)">30天前</span></div></span></li>
       <li><span>更新于 <div data-inline="true" title="2026年10月10日 11:00 (UTC)">
+        <span id="ssr-utc-fresh" title="2026年10月10日 13:00 (UTC)">30天前</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="2026年10月10日 13:00 (UTC)">
         <span id="ssr-utc-recent" title="2026年10月10日 11:00 (UTC)">30天前</span></div></span></li>
       <li><span>更新於 <div data-inline="true" title="2026年11月8日 下午 8:38">
         <span id="tw-space" title="2026年11月8日 下午 8:38">昨天</span></div></span></li>
@@ -305,29 +329,69 @@ describe('更新时间着色', () => {
     ['tr-TR', 'Europe/Istanbul'],
     ['vi-VN', 'Asia/Ho_Chi_Minh'],
     ['th-TH', 'Asia/Bangkok'],
-    ['id-ID', 'Asia/Jakarta']
+    ['id-ID', 'Asia/Jakarta'],
+    ['ar-EG-u-nu-arab', 'Africa/Cairo'],
+    ['bn-BD', 'Asia/Dhaka'],
+    ['fa-IR', 'Asia/Tehran'],
+    ['fa-IR-u-nu-latn', 'Asia/Tehran'],
+    ['ar-SA-u-ca-islamic-umalqura-nu-latn', 'Asia/Riyadh'],
+    ['he-IL-u-ca-hebrew', 'Asia/Jerusalem'],
+    ['ja-JP-u-ca-japanese', 'Asia/Tokyo'],
+    ['zh-TW-u-ca-roc', 'Asia/Taipei'],
+    ['zh-CN-u-ca-chinese', 'Asia/Shanghai']
   ])('搜索结果兼容浏览器原生 Intl 日期提示（%s @ %s）', (locale, timeZone) => {
-    history.replaceState(null, '', '/search?q=vue&type=repositories')
-    const format = new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      timeZoneName: 'short',
-      timeZone
-    })
-    const freshTitle = format.format(new Date(NOW - 2 * DAY))
-    // 120 天前落在 7 月（覆盖夏令时 BST/CEST/MESZ 与非英文月份缩写如法语 juil.、德语 Juli）
-    const recentTitle = format.format(new Date(NOW - 120 * DAY))
-    const staleTitle = format.format(new Date(NOW - (RECENT_DAYS + 10) * DAY))
-    document.body.innerHTML = `<div data-testid="results-list">
-      <li><span>Updated <div data-inline="true" title="${freshTitle}"><span id="fresh" title="${freshTitle}">Sample text</span></div></span></li>
-      <li><span>Updated <div data-inline="true" title="${recentTitle}"><span id="recent" title="${recentTitle}">Sample text</span></div></span></li>
-      <li><span>Updated <div data-inline="true" title="${staleTitle}"><span id="stale" title="${staleTitle}">Sample text</span></div></span></li>
-    </div>`
-    marker = createFreshness(document, { active: () => active, config: () => config, now: () => NOW, locale })
-    expect([level('fresh'), level('recent'), level('stale')]).toEqual(['0', '1', 'stale'])
+    vi.stubEnv('TZ', timeZone)
+    const format = titleFormat(locale, timeZone)
+    // 两个时段的边界和各自早一分钟，另取 7 月以覆盖夏令时和非英文月份缩写。
+    const fresh = NOW - FRESH_DAYS * DAY
+    const recent = NOW - RECENT_DAYS * DAY
+    const titles = [fresh, fresh - 60_000, NOW - 120 * DAY, recent, recent - 60_000].map(format.format)
+    expect(searchLevels(locale, titles)).toEqual(['0', '1', '1', '1', 'stale'])
+  })
+
+  it('搜索结果按标题中的 EDT 换算，不能直接使用机器所在的时区', () => {
+    vi.stubEnv('TZ', 'UTC')
+    const format = titleFormat('en-CA', 'America/Toronto')
+    const cutoff = NOW - FRESH_DAYS * DAY
+    expect(searchLevels('en-CA', [format.format(cutoff), format.format(cutoff - 60_000)])).toEqual(['0', '1'])
+  })
+
+  it('根据本地时区区分 CST，时区切换后中文译文与英文提示都重新换算', () => {
+    vi.stubEnv('TZ', 'Asia/Shanghai')
+    const cutoff = Date.parse('2026-01-10T12:00Z')
+    const titles = ['2026年1月10日 CST 19:59', 'Jan 10, 2026, 7:59 PM CST']
+    expect(searchLevels('en-US', titles, cutoff + FRESH_DAYS * DAY)).toEqual(['1', '1'])
+    vi.stubEnv('TZ', 'America/Chicago')
+    marker!.refresh()
+    expect([level('result-0'), level('result-1')]).toEqual(['0', '0'])
+  })
+
+  it.each([
+    ['zh-CN-u-ca-chinese', 'Asia/Shanghai', '2025-07-28T12:00Z'], // 闰六月
+    ['he-IL-u-ca-hebrew', 'Asia/Jerusalem', '2024-03-25T15:00Z'], // 第二个阿达尔月
+    ['ja-JP-u-ca-japanese', 'Asia/Tokyo', '2019-04-30T15:00Z'] // 平成到令和
+  ])('按实际历法处理闰月和改元（%s）', (locale, timeZone, boundary) => {
+    vi.stubEnv('TZ', timeZone)
+    const format = titleFormat(locale, timeZone)
+    const cutoff = Date.parse(boundary)
+    const titles = [cutoff, cutoff - 60_000].map(format.format)
+    expect(searchLevels(locale, titles, cutoff + FRESH_DAYS * DAY)).toEqual(['0', '1'])
+  })
+
+  it('夏令时回拨时用时区名区分柏林的两次 02:30', () => {
+    vi.stubEnv('TZ', 'Europe/Berlin')
+    const format = titleFormat('en-GB', 'Europe/Berlin')
+    const cutoff = Date.parse('2026-10-25T01:00:00Z')
+    const titles = [cutoff - 30 * 60_000, cutoff + 30 * 60_000].map(format.format)
+    expect(searchLevels('en-GB', titles, cutoff + FRESH_DAYS * DAY)).toEqual(['1', '0'])
+  })
+
+  it.each(['en-US-u-hc-h24', 'zh-CN-u-hc-h24'])('按当天零点解析 %s 午夜的 24 时', locale => {
+    vi.stubEnv('TZ', 'UTC')
+    const format = titleFormat(locale, 'UTC')
+    const cutoff = Date.parse('2026-10-10T00:30:00Z')
+    const titles = [cutoff, cutoff - 60_000].map(format.format)
+    expect(searchLevels(locale, titles, cutoff + FRESH_DAYS * DAY)).toEqual(['0', '1'])
   })
 
   it('搜索结果列表仅在 /search 生效并按范围标记；关闭单个范围、离开搜索页或全部关闭时移除对应标记与样式', () => {
