@@ -231,6 +231,105 @@ describe('更新时间着色', () => {
     expect(level('modern')).toBe('stale')
   })
 
+  it('搜索结果兼容多种语言和时区的 title、繁体空格、自动加载的圆括号时区、括号双语与尾斜杠路径', () => {
+    history.replaceState(null, '', '/search/?q=vue&type=repositories')
+    document.body.innerHTML = `<div data-testid="results-list">
+      <li><span>更新于 <div data-inline="true" title="2026年10月10日 13:00 (UTC)">
+        <span id="ssr-utc-fresh" title="2026年10月10日 13:00 (UTC)">30天前</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="2026年10月10日 11:00 (UTC)">
+        <span id="ssr-utc-recent" title="2026年10月10日 11:00 (UTC)">30天前</span></div></span></li>
+      <li><span>更新於 <div data-inline="true" title="2026年11月8日 下午 8:38">
+        <span id="tw-space" title="2026年11月8日 下午 8:38">昨天</span></div></span></li>
+      <li><span>更新於 <div data-inline="true" title="2026年11月8日 下午 12:30 [UTC]">
+        <span id="tw-noon" title="2026年11月8日 下午 12:30 [UTC]">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="2026年11月8日 SGT下午3:30">
+        <span id="zh-sg" title="2026年11月8日 SGT下午3:30">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="2026年11月8日 16:30 JST">
+        <span id="ja-jp" title="2026年11月8日 16:30 JST">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="Nov 8, 2026, 2:30 p.m. EST">
+        <span id="en-ca" title="Nov 8, 2026, 2:30 p.m. EST">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="8 Nov 2026, 20:30 CET">
+        <span id="en-gb-cet" title="8 Nov 2026, 20:30 CET">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="8 Jul 2026, 18:30 BST">
+        <span id="en-gb-bst" title="8 Jul 2026, 18:30 BST">7月8日</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="8 Nov 2026, 6:30 am AEDT">
+        <span id="en-au" title="8 Nov 2026, 6:30 am AEDT">昨天</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="8 Nov 2026, 3:30 am SGT">
+        <span id="en-sg" title="8 Nov 2026, 3:30 am SGT">昨天</span></div></span></li>
+      <li><span>更新于（Updated） <div data-inline="true" title="2026年11月8日 GMT+8 10:04">
+        <span id="bilingual-brackets" title="2026年11月8日 GMT+8 10:04">昨天（yesterday）</span></div></span></li>
+      <li><span>更新于 <div data-inline="true" title="2026年13月8日 10:04">
+        <span id="invalid-month" title="2026年13月8日 10:04">Sample text</span></div></span></li>
+      <li>于 <relative-time id="reordered-updated" datetime="${ago(2)}">2天前更新</relative-time></li>
+      <li>于 <relative-time id="reordered-shadow" datetime="${ago(2)}"></relative-time></li>
+      <li>于 <relative-time id="reordered-opened" datetime="${ago(2)}">2天前打开</relative-time></li>
+    </div>`
+    const shadowHost = document.getElementById('reordered-shadow')!
+    shadowHost.attachShadow({ mode: 'open' }).textContent = '2天前更新'
+    start()
+    expect(level('ssr-utc-fresh')).toBe('0')
+    expect(level('ssr-utc-recent')).toBe('1')
+    expect(level('tw-space')).toBe('0')
+    expect(level('tw-noon')).toBe('0')
+    expect(level('zh-sg')).toBe('0')
+    expect(level('ja-jp')).toBe('0')
+    expect(level('en-ca')).toBe('0')
+    expect(level('en-gb-cet')).toBe('0')
+    expect(level('en-gb-bst')).toBe('1')
+    expect(level('en-au')).toBe('0')
+    expect(level('en-sg')).toBe('0')
+    expect(level('bilingual-brackets')).toBe('0')
+    expect(level('invalid-month')).toBeNull()
+    expect(level('reordered-updated')).toBe('0')
+    expect(level('reordered-shadow')).toBe('0')
+    expect(level('reordered-opened')).toBeNull()
+  })
+
+  it.each([
+    ['en-CA', 'America/Toronto'],
+    ['en-GB', 'Europe/London'],
+    ['en-GB', 'Europe/Berlin'],
+    ['en-AU', 'Australia/Sydney'],
+    ['en-SG', 'Asia/Singapore'],
+    ['zh-SG', 'Asia/Singapore'],
+    ['ja-JP', 'Asia/Tokyo'],
+    ['ko-KR', 'Asia/Seoul'],
+    ['de-DE', 'Europe/Berlin'],
+    ['fr-FR', 'Europe/Paris'],
+    ['es-ES', 'Europe/Madrid'],
+    ['it-IT', 'Europe/Rome'],
+    ['pt-BR', 'America/Sao_Paulo'],
+    ['ru-RU', 'Europe/Moscow'],
+    ['nl-NL', 'Europe/Amsterdam'],
+    ['pl-PL', 'Europe/Warsaw'],
+    ['tr-TR', 'Europe/Istanbul'],
+    ['vi-VN', 'Asia/Ho_Chi_Minh'],
+    ['th-TH', 'Asia/Bangkok'],
+    ['id-ID', 'Asia/Jakarta']
+  ])('搜索结果兼容浏览器原生 Intl 日期提示（%s @ %s）', (locale, timeZone) => {
+    history.replaceState(null, '', '/search?q=vue&type=repositories')
+    const format = new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      timeZoneName: 'short',
+      timeZone
+    })
+    const freshTitle = format.format(new Date(NOW - 2 * DAY))
+    // 120 天前落在 7 月（覆盖夏令时 BST/CEST/MESZ 与非英文月份缩写如法语 juil.、德语 Juli）
+    const recentTitle = format.format(new Date(NOW - 120 * DAY))
+    const staleTitle = format.format(new Date(NOW - (RECENT_DAYS + 10) * DAY))
+    document.body.innerHTML = `<div data-testid="results-list">
+      <li><span>Updated <div data-inline="true" title="${freshTitle}"><span id="fresh" title="${freshTitle}">Sample text</span></div></span></li>
+      <li><span>Updated <div data-inline="true" title="${recentTitle}"><span id="recent" title="${recentTitle}">Sample text</span></div></span></li>
+      <li><span>Updated <div data-inline="true" title="${staleTitle}"><span id="stale" title="${staleTitle}">Sample text</span></div></span></li>
+    </div>`
+    marker = createFreshness(document, { active: () => active, config: () => config, now: () => NOW, locale })
+    expect([level('fresh'), level('recent'), level('stale')]).toEqual(['0', '1', 'stale'])
+  })
+
   it('搜索结果列表仅在 /search 生效并按范围标记；关闭单个范围、离开搜索页或全部关闭时移除对应标记与样式', () => {
     document.body.innerHTML = `${page()}
       <div data-testid="results-list">

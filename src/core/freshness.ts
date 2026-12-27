@@ -37,6 +37,8 @@ export interface FreshnessDeps {
   readonly config?: () => FreshnessConfig
   /** 当前时间（毫秒时间戳）；不给时用 Date.now */
   readonly now?: () => number
+  /** 解析搜索结果 title 所用的区域；不给时按浏览器当前默认区域 */
+  readonly locale?: string
 }
 
 export interface FreshnessMarker {
@@ -74,32 +76,268 @@ const SCOPE_SELECTORS: Readonly<Record<FreshnessScope, string>> = {
 
 function isSearchPage(doc: Document): boolean {
   const location = doc.defaultView?.location
-  return location !== undefined && pageSite(location).kind === 'github' && location.pathname === SEARCH_PATH
+  return location !== undefined && pageSite(location).kind === 'github' && location.pathname.replace(/\/+$/, '') === SEARCH_PATH
 }
+
+const UPDATE_LABEL_RE = /(?:\bupdated(?: on)?|更新[于於])(?:\s*[（(]\s*(?:last\s+)?updated(?: on)?\s*[）)])?$/i
+const REORDERED_AT_RE = /(?:^|[\s·•])(?:最后|最後|上次)?[于於]$/
 
 /** 仅认紧邻时间的更新标签；同一条结果也可能有创建、打开等其他时间。 */
 function isUpdateTime(time: Element): boolean {
   const target = time.matches('span') ? time.parentElement : time
   let label = target?.previousSibling
   while (label && !label.textContent?.trim()) label = label.previousSibling
-  return /(?:\bupdated(?: on)?|更新[于於])$/i.test(label?.textContent?.trim() ?? '')
+  const text = label?.textContent?.trim() ?? ''
+  if (UPDATE_LABEL_RE.test(text)) return true
+  // 原生 <relative-time> 经时间语序重排后为「于 <relative-time>更新」（如旧版/企业版搜索结果）。
+  if (!time.matches('span') && REORDERED_AT_RE.test(text)) {
+    const rendered = (time.shadowRoot?.textContent ?? time.textContent ?? '').trim()
+    return rendered.endsWith('更新')
+  }
+  return false
 }
 
-/** React 搜索结果用带 title 的 span 显示日期。中文日期中的时区可能在时刻前。 */
-function timestamp(time: Element): string | null {
-  if (!time.matches('span')) return time.getAttribute('datetime')
-  const title = time.getAttribute('title') ?? ''
-  const parts = /^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日\s*(GMT[+-][\d:]+|UTC|GMT)?\s*(上午|下午)?(\d{1,2}):(\d{2})(?:\s*\[([^\]]+)\])?$/.exec(title)
-  if (!parts) return title
-  const [, year, month, day, zone, period, hour, minute, suffix] = parts
-  const offset = zoneOffset(zone ?? suffix ?? '')
-  const h = period ? (Number(hour) % 12) + (period === '下午' ? 12 : 0) : Number(hour)
-  if (Number(month) < 1 || Number(month) > 12 || Number(day) < 1 || Number(day) > 31 || h > 23 || Number(minute) > 59) return null
-  if (offset === undefined) {
-    if (zone || suffix) return null
-    return new Date(Number(year), Number(month) - 1, Number(day), h, Number(minute)).toISOString()
+const SPACE_RE = /[\s\u00a0\u202f\u2009]+/g
+const MAX_TITLE_LENGTH = 100
+const UTC_OFFSET_RE = /^UTC([+-])(\d{1,2})(?::(\d{2}))?$/
+const CJK_TITLE_RE =
+  /^(\d{4})年 ?(\d{1,2})月 ?(\d{1,2})日(?: ((?:GMT|UTC)[+-]\d{1,2}(?::\d{2})?|GMT|UTC|[A-Z]{2,5}))? ?(上午|下午)? ?(\d{1,2}):(\d{2})(?: (?:\[([^\]]+)\]|\(([^)]+)\)|((?:GMT|UTC)[+-]\d{1,2}(?::\d{2})?|GMT|UTC|[A-Z]{2,5})))?$/
+const PERIOD_DOT_RE = /\b([ap])\.m\./gi
+const TRAILING_TZ_RE = / [A-Z]{2,5}$/
+const MAX_INTL_CACHE = 16
+
+type IntlToken =
+  | { readonly kind: 'year' | 'month' | 'day' | 'hour' | 'minute' | 'dayPeriod' | 'timeZoneName' }
+  | { readonly kind: 'literal'; readonly value: string }
+
+interface IntlTitleParser {
+  readonly tokens: readonly IntlToken[]
+  readonly months: ReadonlyMap<string, number>
+  readonly monthKeys: readonly string[]
+  readonly periods: { readonly am: string; readonly pm: string } | null
+  readonly periodKeys: readonly string[]
+  readonly yearOffset: number
+}
+
+const intlParserCache = new Map<string, IntlTitleParser | null>()
+
+function normalizeTitle(text: string): string {
+  return text.replace(SPACE_RE, ' ').trim()
+}
+
+function parseZoneOffset(zone: string): number | undefined {
+  const trimmed = zone.trim()
+  if (!trimmed) return undefined
+  const known = zoneOffset(trimmed)
+  if (known !== undefined) return known
+  const match = UTC_OFFSET_RE.exec(trimmed)
+  if (!match) return undefined
+  const minutes = Number(match[2]) * 60 + Number(match[3] ?? 0)
+  return match[1] === '-' ? -minutes : minutes
+}
+
+function buildTimestamp(year: number, month: number, day: number, hour: number, minute: number, zone?: string): string | null {
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59) return null
+  const offset = zone ? parseZoneOffset(zone) : undefined
+  if (offset !== undefined) {
+    return new Date(Date.UTC(year, month - 1, day, hour, minute) - offset * 60000).toISOString()
   }
-  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), h, Number(minute)) - offset * 60000).toISOString()
+  // 不认识的时区缩写（SGT、CET、BST、AEDT、JST 等）来自浏览器本地 Intl 输出，按本地时区解析。
+  return new Date(year, month - 1, day, hour, minute).toISOString()
+}
+
+function parseCjkTitle(title: string): string | null {
+  const parts = CJK_TITLE_RE.exec(title)
+  if (!parts) return null
+  const [, year, month, day, leadingZone, period, hour, minute, bracketZone, parenZone, bareZone] = parts
+  const h = period ? (Number(hour) % 12) + (period === '下午' ? 12 : 0) : Number(hour)
+  return buildTimestamp(Number(year), Number(month), Number(day), h, Number(minute), leadingZone ?? bracketZone ?? parenZone ?? bareZone)
+}
+
+/** 用浏览器自身的 Intl.DateTimeFormat 反向推导当前区域的日期提示结构（与 GitHub 搜索结果的格式化选项一致），线性扫描无动态正则。 */
+function compileIntlTitleParser(locale: string): IntlTitleParser | null {
+  try {
+    const format = new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      timeZoneName: 'short'
+    })
+    const months = new Map<string, number>()
+    for (let month = 0; month < 12; month += 1) {
+      const part = format.formatToParts(new Date(2026, month, 15, 9, 5)).find(item => item.type === 'month')
+      if (!part) return null
+      months.set(normalizeTitle(part.value).toLowerCase(), month + 1)
+    }
+    const amParts = format.formatToParts(new Date(2026, 0, 15, 9, 5))
+    const pmParts = format.formatToParts(new Date(2026, 0, 15, 21, 5))
+    const yearPart = amParts.find(item => item.type === 'year')
+    if (!yearPart || !/^\d{4}$/.test(yearPart.value)) return null
+    const yearOffset = Number(yearPart.value) - 2026
+    const am = amParts.find(item => item.type === 'dayPeriod')
+    const pm = pmParts.find(item => item.type === 'dayPeriod')
+    const amText = am ? normalizeTitle(am.value).toLowerCase() : ''
+    const pmText = pm ? normalizeTitle(pm.value).toLowerCase() : ''
+    const periods = amText && pmText && amText !== pmText ? { am: amText, pm: pmText } : null
+    const tokens: IntlToken[] = []
+    for (const part of amParts) {
+      switch (part.type) {
+        case 'year':
+        case 'month':
+        case 'day':
+        case 'hour':
+        case 'minute':
+        case 'timeZoneName':
+          tokens.push({ kind: part.type })
+          break
+        case 'dayPeriod':
+          if (periods) tokens.push({ kind: 'dayPeriod' })
+          break
+        default: {
+          const literal = part.value.replace(SPACE_RE, ' ').toLowerCase()
+          const previous = tokens.at(-1)
+          if (previous?.kind === 'literal') tokens[tokens.length - 1] = { kind: 'literal', value: previous.value + literal }
+          else tokens.push({ kind: 'literal', value: literal })
+          break
+        }
+      }
+    }
+    const monthKeys = [...months.keys()].sort((a, b) => b.length - a.length)
+    const periodKeys = periods ? [periods.am, periods.pm].sort((a, b) => b.length - a.length) : []
+    return { tokens, months, monthKeys, periods, periodKeys, yearOffset }
+  } catch {
+    return null
+  }
+}
+
+function getIntlTitleParser(locale: string): IntlTitleParser | null {
+  if (intlParserCache.has(locale)) return intlParserCache.get(locale) ?? null
+  const compiled = compileIntlTitleParser(locale)
+  if (intlParserCache.size >= MAX_INTL_CACHE) intlParserCache.clear()
+  intlParserCache.set(locale, compiled)
+  return compiled
+}
+
+function readDigits(text: string, pos: number, min: number, max: number): { readonly value: number; readonly end: number } | null {
+  let end = pos
+  while (end < text.length && end - pos < max) {
+    const code = text.charCodeAt(end)
+    if (code < 48 || code > 57) break
+    end += 1
+  }
+  return end - pos >= min ? { value: Number(text.slice(pos, end)), end } : null
+}
+
+function matchPrefix(text: string, pos: number, keys: readonly string[]): string | undefined {
+  return keys.find(key => text.startsWith(key, pos))
+}
+
+function parseIntlTitle(title: string, locale: string): string | null {
+  const parser = getIntlTitleParser(locale)
+  if (!parser) return null
+  const lower = title.toLowerCase()
+  let pos = 0
+  let year: number | undefined
+  let month: number | undefined
+  let day: number | undefined
+  let hour: number | undefined
+  let minute: number | undefined
+  let period: string | undefined
+  let zone: string | undefined
+  for (let index = 0; index < parser.tokens.length; index += 1) {
+    const token = parser.tokens[index]!
+    switch (token.kind) {
+      case 'literal':
+        if (!lower.startsWith(token.value, pos)) return null
+        pos += token.value.length
+        break
+      case 'year': {
+        const read = readDigits(lower, pos, 4, 4)
+        if (!read) return null
+        year = read.value - parser.yearOffset
+        pos = read.end
+        break
+      }
+      case 'month': {
+        const key = matchPrefix(lower, pos, parser.monthKeys)
+        if (key === undefined) return null
+        month = parser.months.get(key)
+        pos += key.length
+        break
+      }
+      case 'day': {
+        const read = readDigits(lower, pos, 1, 2)
+        if (!read) return null
+        day = read.value
+        pos = read.end
+        break
+      }
+      case 'hour': {
+        const read = readDigits(lower, pos, 1, 2)
+        if (!read) return null
+        hour = read.value
+        pos = read.end
+        break
+      }
+      case 'minute': {
+        const read = readDigits(lower, pos, 2, 2)
+        if (!read) return null
+        minute = read.value
+        pos = read.end
+        break
+      }
+      case 'dayPeriod': {
+        const key = matchPrefix(lower, pos, parser.periodKeys)
+        if (key === undefined) return null
+        period = key
+        pos += key.length
+        break
+      }
+      case 'timeZoneName': {
+        const next = parser.tokens[index + 1]
+        let end = title.length
+        if (next?.kind === 'literal') {
+          end = lower.indexOf(next.value, pos)
+        } else if (next?.kind === 'dayPeriod') {
+          const hits = parser.periodKeys.map(key => lower.indexOf(key, pos)).filter(hit => hit > pos)
+          end = hits.length > 0 ? Math.min(...hits) : -1
+        }
+        if (end <= pos) return null
+        zone = title.slice(pos, end).trim()
+        pos = end
+        break
+      }
+    }
+  }
+  if (
+    pos !== title.length ||
+    year === undefined ||
+    month === undefined ||
+    day === undefined ||
+    hour === undefined ||
+    minute === undefined
+  ) {
+    return null
+  }
+  const adjustedHour = parser.periods && period ? (hour % 12) + (period === parser.periods.pm ? 12 : 0) : hour
+  return buildTimestamp(year, month, day, adjustedHour, minute, zone)
+}
+
+function parseEnglishFallback(title: string): string | null {
+  const normalized = title.replace(PERIOD_DOT_RE, '$1M')
+  if (Number.isFinite(Date.parse(normalized))) return normalized
+  const stripped = normalized.replace(TRAILING_TZ_RE, '')
+  return stripped !== normalized && Number.isFinite(Date.parse(stripped)) ? stripped : null
+}
+
+/** React 搜索结果用带 title 的 span 显示日期。兼容中文译文、浏览器本地 Intl 格式与英文兜底。 */
+function timestamp(time: Element, locale: string): string | null {
+  if (!time.matches('span')) return time.getAttribute('datetime')
+  const title = normalizeTitle(time.getAttribute('title') ?? '')
+  if (!title || title.length > MAX_TITLE_LENGTH) return null
+  return parseCjkTitle(title) ?? parseIntlTitle(title, locale) ?? parseEnglishFallback(title)
 }
 
 /**
@@ -281,8 +519,9 @@ export function createFreshness(doc: Document, deps: FreshnessDeps): FreshnessMa
     ensureStyle(current)
     const at = now()
     const days = current.ranges.ranges.map(range => range.days)
+    const locale = deps.locale ?? new Intl.DateTimeFormat().resolvedOptions().locale
     for (const time of times) {
-      const key = freshnessOf(timestamp(time), at, days)
+      const key = freshnessOf(timestamp(time, locale), at, days)
       if (key === undefined) time.removeAttribute(FRESHNESS_ATTRIBUTE)
       else if (time.getAttribute(FRESHNESS_ATTRIBUTE) !== String(key)) time.setAttribute(FRESHNESS_ATTRIBUTE, String(key))
     }
