@@ -31,6 +31,7 @@
             <UiTabs v-model="dictionaryTab" :tabs="dictionaryTabs" :label="t('dictionaries')" variant="pill">
               <template #custom><CustomEntriesSection /></template>
               <template #builtin><DictionarySection /></template>
+              <template #terms><TermReplacementsSection /></template>
               <template #actions>
                 <UiButton size="sm" :href="CONTRIBUTE_DICTIONARY_URL" target="_blank" rel="noreferrer" data-test="contribute-dictionary">
                   {{ t('contributeDictionary') }}
@@ -102,6 +103,7 @@
   import FreshnessSection from './FreshnessSection.vue'
   import NewTabSection from './NewTabSection.vue'
   import SearchBlockSection from './SearchBlockSection.vue'
+  import TermReplacementsSection from './TermReplacementsSection.vue'
   import TimeFormatSection from './TimeFormatSection.vue'
   import TranslationSwitch from './TranslationSwitch.vue'
   import TransferTools from './TransferTools.vue'
@@ -127,10 +129,11 @@
     { value: 'enhance', label: 'enhanceSection' },
     { value: 'enterprise', label: 'enterpriseSection' }
   ]
-  /** 汉化设置里的词库：自定义词库、内置词库 */
+  /** 汉化设置里的词库和术语偏好 */
   const DICTIONARY_TABS: readonly TabDef[] = [
     { value: 'custom', label: 'customEntries' },
-    { value: 'builtin', label: 'builtinDictionary' }
+    { value: 'builtin', label: 'builtinDictionary' },
+    { value: 'terms', label: 'termReplacements' }
   ]
   /**
    * 增强设置里的各功能：自动加载、下载次数（个人访问令牌）、新标签页打开、更新时间着色（颜色）、时间格式、中英对照、存储库分组；

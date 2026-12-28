@@ -106,6 +106,12 @@ const zhCN = {
   invalidFormat: '格式错误',
 
   customEntries: '自定义词库',
+  termReplacements: '术语替换',
+  termHint: '替换 GitHub 界面内置译文中的中文术语。每项最多 {length} 个汉字，最多添加 {count} 条。',
+  originalTerm: '原术语',
+  preferredTerm: '替换为',
+  termPreset: '一键添加',
+  termInvalid: '请填写两个不同的中文词语',
   import: '导入',
   export: '导出',
   source: '原文',
@@ -189,6 +195,7 @@ const zhCN = {
   scopeGlobal: '全局',
   entryCount: '{count} 条',
   pageNumber: '第 {page} 页',
+  releaseAssetsUnavailable: '附件加载失败，打开发行版 {tag} 查看',
 
   purifySection: '净化设置',
   purifySearch: '净化搜索',

@@ -108,6 +108,12 @@ export default {
   invalidFormat: 'Invalid format',
 
   customEntries: 'Custom dictionary',
+  termReplacements: 'Terminology',
+  termHint: 'Replace Chinese terms in built-in GitHub translations. Use up to {length} Chinese characters per term and {count} rules.',
+  originalTerm: 'Original term',
+  preferredTerm: 'Replace with',
+  termPreset: 'Quick add',
+  termInvalid: 'Enter two different Chinese terms',
   import: 'Import',
   export: 'Export',
   source: 'Source',
@@ -191,6 +197,7 @@ export default {
   scopeGlobal: 'Global',
   entryCount: '{count} entries',
   pageNumber: 'Page {page}',
+  releaseAssetsUnavailable: 'Could not load assets. Open release {tag} to view them.',
 
   purifySection: 'Search filter',
   purifySearch: 'Filter search',

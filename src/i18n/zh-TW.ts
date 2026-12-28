@@ -108,6 +108,12 @@ export default {
   invalidFormat: '格式錯誤',
 
   customEntries: '自訂詞庫',
+  termReplacements: '術語取代',
+  termHint: '取代 GitHub 介面內建譯文中的中文術語。每項最多 {length} 個漢字，最多新增 {count} 筆。',
+  originalTerm: '原術語',
+  preferredTerm: '取代為',
+  termPreset: '一鍵新增',
+  termInvalid: '請填寫兩個不同的中文詞語',
   import: '匯入',
   export: '匯出',
   source: '原文',
@@ -191,6 +197,7 @@ export default {
   scopeGlobal: '全域',
   entryCount: '{count} 筆',
   pageNumber: '第 {page} 頁',
+  releaseAssetsUnavailable: '附件載入失敗，開啟發行版 {tag} 查看',
 
   purifySection: '淨化設定',
   purifySearch: '淨化搜尋',
