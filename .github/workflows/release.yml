@@ -215,9 +215,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
         with:
-          ref: ${{ needs.safari.outputs.commit }}
+          ref: ${{ inputs.safari_tag && format('refs/tags/{0}', inputs.safari_tag) || github.sha }}
           persist-credentials: false
+
+      - name: 核对宿主应用与纯扩展的源码提交
+        if: steps.source.outputs.commit != needs.safari.outputs.commit
+        run: |
+          echo "::error::两次检出的提交不一致，请确认标签是否被移动"
+          exit 1
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
