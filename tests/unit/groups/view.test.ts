@@ -98,7 +98,7 @@ describe('分组视图（个人主页的存储库标签页）', () => {
     const { groups, list, fetchRepos } = await setup()
     await vi.waitFor(() => expect(groups.view?.phaseKind).toBe('ready'))
     fetchRepos.mockResolvedValueOnce({ ok: false, error: { kind: 'rate_limited', status: 403, message: '已达到限额' } })
-    root()!.querySelector<HTMLButtonElement>('.gtf-toolbar .gtf-btn:nth-of-type(2)')!.click()
+    root()!.querySelector<HTMLButtonElement>('.gtf-toolbar button[title="从 GitHub 重新读取存储库"]')!.click()
     await vi.waitFor(() => expect(groups.view?.phaseKind).toBe('error'))
     expect(list.hidden).toBe(false)
     expect(root()!.querySelector('.gtf-error')?.textContent).toContain('已达到限额')

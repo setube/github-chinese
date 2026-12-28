@@ -377,6 +377,7 @@ describe.skipIf(!App)('设置页组件', () => {
           'Time format',
           'Display style',
           'Scope',
+          'Group order',
           'Storage',
           'Updates',
           'About'
@@ -404,6 +405,7 @@ describe.skipIf(!App)('设置页组件', () => {
           '時間格式',
           '對照樣式',
           '範圍',
+          '分組排序',
           '儲存位置',
           '更新',
           '關於'
