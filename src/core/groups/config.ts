@@ -40,6 +40,18 @@ export const groupsConfigItem = storage.defineItem<Partial<GroupsConfig>>('sync:
 export const groupsPrefsItem = storage.defineItem<Partial<GroupsPrefs>>('local:groupsPrefs', { fallback: DEFAULT_GROUPS_PREFS })
 export const groupsTokenItem = storage.defineItem<string>('local:groupsToken', { fallback: '' })
 /**
+ * 排序快捷方式打不开新标签页时的一次性标志：设置页挂载时消费，等价于带 #groups-sort 打开。
+ * manifest 没有 tabs 权限，无法按 URL 找到并聚焦已打开的设置页，只能用标志兜底
+ */
+export const groupsSortFocusItem = storage.defineItem<boolean>('local:groupsSortFocus', { fallback: false })
+
+/** 消费排序快捷方式的一次性标志（读到就清除，避免下次误跳） */
+export async function consumeGroupsSortFocus(): Promise<boolean> {
+  const pending = await groupsSortFocusItem.getValue().catch(() => false)
+  if (pending) await groupsSortFocusItem.removeValue().catch(() => undefined)
+  return pending
+}
+/**
  * 最近一次在 github.com 页面上看到的登录名（meta[name=user-login]），由 content script 写入。
  * 仓库栏留空、又没有令牌时用它确定 <登录名>/github-groups-config；有令牌时仍以 API 返回的登录名为准。
  * 退出登录的页面不清除（上次的帐户仍是最可能的配置仓库所有者）。
