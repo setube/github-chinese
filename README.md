@@ -594,7 +594,9 @@ wxt.config.ts            WXT 配置与 manifest
 
 ## 发布
 
-推送标签 `v<版本>`（与 `package.json` 的 `version` 一致）后，[发布工作流](.github/workflows/release.yml)依次检查（lint、类型、词典、单元测试）、打包，并发布 GitHub 发行版（先建草稿，产物传完后发布）；Safari 版同时在 macOS 上打包，打包失败时发行版不含 Safari 版；版本号带 `-`（如 `v1.0.0-beta.1`）时为预发行版。在存储库的「操作」页手动运行时只检查、打包，产物在运行记录的工件里。
+推送标签 `v<版本>`（与 `package.json` 的 `version` 一致）后，[发布工作流](.github/workflows/release.yml)会检查代码、类型、词典和单元测试，打包后将产物上传到草稿并发布。版本号带 `-`（如 `v1.0.0-beta.1`）时发布为预发行版。Safari 纯扩展在 Linux 上打包，macOS 使用同一份扩展生成宿主应用。即使 macOS 任务未能启动或构建失败，发行版仍会包含已生成的纯扩展。
+
+在「操作」页手动运行时，产物只保存为工件。补打 Safari 版时，选择 `main` 分支，在 `safari_tag` 填写已发布的标签（如 `v1.9.12`）。工作流会检出该标签的代码，只构建 Safari 的两个包。默认使用 Intel 机器，排队过久时可勾选 `safari_arm64` 切换到 Apple 芯片机器。两种机器都生成通用应用。补传到发行版时需同步更新 `SHA256SUMS.txt`。
 
 | 产物                                                | 说明                                                    |
 | --------------------------------------------------- | ------------------------------------------------------- |
@@ -602,7 +604,7 @@ wxt.config.ts            WXT 配置与 manifest
 | `github-chinese-<版本>-firefox.zip`、`-sources.zip` | Firefox 扩展包、源码包（AMO 审核用）                    |
 | `github-chinese-<版本>-chrome.crx`、`-edge.crx`     | CRX3 扩展包                                             |
 | `github-chinese-<版本>-firefox.xpi`                 | Firefox 扩展包                                          |
-| `github-chinese-<版本>-safari.zip`                  | Safari 纯扩展包（供「添加临时扩展」直接加载）          |
+| `github-chinese-<版本>-safari.zip`                  | Safari 纯扩展包（供「添加临时扩展」直接加载）           |
 | `github-chinese-<版本>-safari-macos.zip`            | Safari 宿主应用（未签名、未公证）                       |
 | `SHA256SUMS.txt`                                    | 以上文件的 SHA-256，校验：`sha256sum -c SHA256SUMS.txt` |
 
