@@ -222,7 +222,8 @@ describe.skipIf(!GroupsSection)('设置页「分组」：令牌的加密备份',
     await input(wrapper, 'groups-token-unlock-input').trigger('keydown', { key: 'Enter' })
     await until(wrapper, () => !has(wrapper, 'groups-token-unlock-input'))
     expect(await groupsTokenItem.getValue()).toBe(TOKEN)
-    expect(shownToasts()).toContainEqual({ tone: 'success', key: 'groupsTokenUnlocked' })
+    // 输入框在令牌写入后就隐藏，成功提示还要等备份记录写完。
+    await vi.waitFor(() => expect(shownToasts()).toContainEqual({ tone: 'success', key: 'groupsTokenUnlocked' }))
     expect(wrapper.get('[data-test="groups-token-status"]').text()).toBe('已保存，只存在本机')
     expect(input(wrapper, 'groups-token').element.value).toBe(TOKEN)
     // 解锁后有了令牌：可写，能重新保存、删除
