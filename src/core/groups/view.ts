@@ -113,7 +113,7 @@ export interface GroupedViewDeps {
   readonly groupSort: () => GroupSort
   readonly prefs: () => GroupsPrefs
   readonly setPrefs: (patch: Partial<GroupsPrefs>) => void
-  readonly openSettings: () => void
+  readonly openSettings: (target?: 'sort') => void
   /** 分组视图显示与否（模式、数据就绪）变化时回调：内容脚本据此暂停自动加载 */
   readonly onModeChange?: () => void
   readonly now?: () => number
@@ -162,7 +162,7 @@ export class GroupedView {
       setMode: mode => this.setMode(mode),
       refresh: () => void this.load(true),
       retry: () => void this.load(true),
-      openSettings: () => deps.openSettings(),
+      openSettings: deps.openSettings,
       newGroup: () => this.openNewGroup(null),
       undo: () => this.undo(),
       groupMenu: (groupId, a) => this.openGroupMenu(groupId, a),

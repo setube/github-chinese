@@ -258,7 +258,8 @@ export function registerGroupsBackground(): void {
     if (!isGroupsRequest(message) || !fromGitHubTab(sender)) return undefined
     const request: GroupsRequest = message
     if (request.type === 'ghp:groups-options') {
-      void browser.tabs.create({ url: browser.runtime.getURL('/options.html#groups') }).catch(() => browser.runtime.openOptionsPage())
+      const path = request.target === 'sort' ? '/options.html#groups-sort' : '/options.html#groups'
+      void browser.tabs.create({ url: browser.runtime.getURL(path) }).catch(() => browser.runtime.openOptionsPage())
       sendResponse({ ok: true })
       return undefined
     }

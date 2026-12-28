@@ -32,6 +32,7 @@ async function setup(options: { href?: string; config?: Partial<GroupsConfig>; p
   }))
   const savePrefs = vi.fn(async () => undefined)
   const onModeChange = vi.fn()
+  const openSettings = vi.fn()
   let updateConfig!: (config: GroupsConfig) => void
   const groups = createRepoGroups(document, {
     active: () => true,
@@ -45,18 +46,25 @@ async function setup(options: { href?: string; config?: Partial<GroupsConfig>; p
       updateConfig = callback
       return () => undefined
     },
-    openSettings: vi.fn(),
+    openSettings,
     href: () => options.href ?? 'https://github.com/octo?tab=repositories'
   })
   current = groups
   await groups.ready
-  return { groups, store, list, fetchRepos, savePrefs, onModeChange, mem, updateConfig }
+  return { groups, store, list, fetchRepos, savePrefs, onModeChange, mem, updateConfig, openSettings }
 }
 
 const root = (): HTMLElement | null => document.getElementById(ROOT_ID)
 const groupNames = (): string[] => [...document.querySelectorAll('.gtf-group-name')].map(el => el.textContent ?? '')
 
 describe('分组视图（个人主页的存储库标签页）', () => {
+  it('仓库工具栏直接打开分组排序设置', async () => {
+    const { openSettings } = await setup()
+    const button = [...root()!.querySelectorAll<HTMLButtonElement>('.gtf-toolbar button')].find(b => b.textContent === '分组排序')
+    button!.click()
+    expect(openSettings).toHaveBeenCalledWith('sort')
+  })
+
   it('挂在 GitHub 列表之前，带不翻译标记；数据就绪后隐藏原列表；暂停自动加载', async () => {
     const { groups, list, store } = await setup()
     const { id } = await store.createGroup('octo', '前端')

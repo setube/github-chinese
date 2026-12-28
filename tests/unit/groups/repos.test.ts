@@ -148,6 +148,9 @@ describe('后台的列表服务', () => {
 
 describe('消息与页面识别', () => {
   it('isGroupsRequest 校验字段', () => {
+    expect(isGroupsRequest({ type: 'ghp:groups-options' })).toBe(true)
+    expect(isGroupsRequest({ type: 'ghp:groups-options', target: 'sort' })).toBe(true)
+    expect(isGroupsRequest({ type: 'ghp:groups-options', target: 'other' })).toBe(false)
     expect(isGroupsRequest({ type: 'ghp:groups-repos', owner: 'octo', kind: 'user' })).toBe(true)
     expect(isGroupsRequest({ type: 'ghp:groups-repos', owner: '../x', kind: 'user' })).toBe(false)
     expect(isGroupsRequest({ type: 'ghp:groups-repos', owner: 'octo', kind: 'team' })).toBe(false)

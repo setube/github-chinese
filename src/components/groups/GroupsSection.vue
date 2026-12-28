@@ -33,6 +33,7 @@
     <div class="storage-heading">
       <h2 id="groups-sort-title" class="subsection-title">{{ t('groupsSort') }}</h2>
       <UiSelect
+        id="groups-sort"
         :model-value="config.groupSort"
         :options="sortOptions"
         :disabled="!ready || !config.enabled"
@@ -505,7 +506,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
   import {
     DEFAULT_GROUPS_CONFIG,
     getGroupsConfig,
@@ -632,6 +633,14 @@
   void Promise.all([getGroupsConfig().catch(() => DEFAULT_GROUPS_CONFIG), refreshUsage()]).then(([value]) => {
     config.value = value
     ready.value = true
+    // 读完设置后下拉框才解除禁用，等 Vue 更新完再定位。
+    if (location.hash === '#groups-sort') {
+      void nextTick(() => {
+        const field = document.getElementById('groups-sort')
+        field?.scrollIntoView({ block: 'center' })
+        field?.focus({ preventScroll: true })
+      })
+    }
   })
   const unwatchConfig = watchGroupsConfig(value => (config.value = value))
   const unsubscribe = groupStore.subscribe(() => void refreshUsage())
