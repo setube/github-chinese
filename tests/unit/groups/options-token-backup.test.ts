@@ -315,7 +315,7 @@ describe.skipIf(!GroupsSection)('设置页「分组」：迁移询问不会让�
     )
     const wrapper = await render(h)
     await wrapper.get('[data-test="groups-backend"]').trigger('click')
-    await wrapper.findAll('.ui-select [role="option"]')[1]!.trigger('click')
+    await wrapper.findAll('[data-test="groups-storage"] [role="option"]')[1]!.trigger('click')
     await settle()
     await wrapper.get('input[data-test="groups-repo"]').setValue(REPO)
     await settle()
@@ -366,7 +366,7 @@ describe.skipIf(!GroupsSection)('设置页「分组」：迁移询问不会让�
 
     await wrapper.get('[data-test="groups-backend"]').trigger('click')
     await settle()
-    await wrapper.findAll('.ui-select [role="option"]')[1]!.trigger('click')
+    await wrapper.findAll('[data-test="groups-storage"] [role="option"]')[1]!.trigger('click')
     await settle()
     const setup = () => wrapper.get<HTMLDetailsElement>('[data-test="groups-setup"]')
     const step = (key: string) => wrapper.get(`[data-test="groups-step-${key}"]`)

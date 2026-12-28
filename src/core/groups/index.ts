@@ -86,6 +86,7 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
   const deps = (): GroupedViewDeps => ({
     store: (store ??= getGroupStore()),
     fetchRepos: options.fetchRepos ?? requestRepos,
+    groupSort: () => config.groupSort,
     prefs: () => prefs,
     setPrefs: patch => {
       prefs = { ...prefs, ...patch }
@@ -186,7 +187,9 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
   }
 
   const unwatchConfig = (options.watchConfig ?? watchGroupsConfig)(next => {
+    const sortChanged = next.groupSort !== config.groupSort
     config = next
+    if (sortChanged) activeView?.refreshGroupSort()
     scheduleMount()
     options.onModeChange?.()
   })

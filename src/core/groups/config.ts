@@ -10,6 +10,8 @@ import { githubTokenItem } from '../../shared/github-api'
 import { readAppToken } from './app-auth'
 import { normalizeGroupsToken } from './repos'
 
+export type GroupSort = 'github' | 'name' | 'updated' | 'custom'
+
 export interface GroupsConfig {
   /** 分组功能总开关（还受扩展总开关控制） */
   readonly enabled: boolean
@@ -17,9 +19,10 @@ export interface GroupsConfig {
   readonly orgs: boolean
   /** 在他人主页的存储库标签页也启用（默认只在自己的主页） */
   readonly others: boolean
+  readonly groupSort: GroupSort
 }
 
-export const DEFAULT_GROUPS_CONFIG: GroupsConfig = { enabled: true, orgs: true, others: false }
+export const DEFAULT_GROUPS_CONFIG: GroupsConfig = { enabled: true, orgs: true, others: false, groupSort: 'github' }
 
 export type ViewMode = 'grouped' | 'original'
 
@@ -61,8 +64,9 @@ export async function rememberGithubLogin(login: string | null): Promise<void> {
 export function mergeGroupsConfig(value: unknown): GroupsConfig {
   if (typeof value !== 'object' || value === null) return DEFAULT_GROUPS_CONFIG
   const v = value as Record<string, unknown>
-  const pick = (key: keyof GroupsConfig): boolean => (typeof v[key] === 'boolean' ? (v[key] as boolean) : DEFAULT_GROUPS_CONFIG[key])
-  return { enabled: pick('enabled'), orgs: pick('orgs'), others: pick('others') }
+  const pick = (key: 'enabled' | 'orgs' | 'others'): boolean => (typeof v[key] === 'boolean' ? v[key] : DEFAULT_GROUPS_CONFIG[key])
+  const groupSort = v.groupSort === 'name' || v.groupSort === 'updated' || v.groupSort === 'custom' ? v.groupSort : 'github'
+  return { enabled: pick('enabled'), orgs: pick('orgs'), others: pick('others'), groupSort }
 }
 
 export function mergeGroupsPrefs(value: unknown): GroupsPrefs {
