@@ -153,12 +153,13 @@
   const donateOpen = ref(false)
   const { exportScope, importScope } = useBackup()
   const labelled = (defs: readonly TabDef[]): UiTab[] => defs.map(({ value, label }) => ({ value, label: t(label) }))
-  // 地址带 #groups 时（分组视图的「打开分组设置」）直接显示增强设置里的存储库分组
-  const tab = ref(location.hash === '#groups' ? 'enhance' : 'translation')
+  // 仓库列表的分组设置和排序快捷入口都要打开两层标签。
+  const showGroups = location.hash === '#groups' || location.hash === '#groups-sort'
+  const tab = ref(showGroups ? 'enhance' : 'translation')
   const tabs = computed(() => labelled(TABS))
   const dictionaryTab = ref('custom')
   const dictionaryTabs = computed(() => labelled(DICTIONARY_TABS))
-  const enhanceTab = ref(location.hash === '#groups' ? 'groups' : 'auto-load')
+  const enhanceTab = ref(showGroups ? 'groups' : 'auto-load')
   const enhanceTabs = computed(() => labelled(ENHANCE_TABS))
 </script>
 

@@ -148,6 +148,7 @@ describe.skipIf(!App)('设置页组件', () => {
         '时间格式',
         '对照样式',
         '范围',
+        '分组排序',
         '存储位置',
         '更新',
         '关于'
@@ -229,17 +230,32 @@ describe.skipIf(!App)('设置页组件', () => {
         '在他人主页的存储库页启用',
         '自动检查更新'
       ])
-      // 下拉只有时间格式、中英对照样式、内置词库的翻译语言、加速设置的替换原链接与检查频率、分组的存储方式；没有界面语言下拉
+      // 设置页包含分组排序和存储方式两个下拉框，不含界面语言下拉。
       expect(wrapper.findAll('[role="combobox"]').map(item => item.attributes('data-test'))).toEqual([
         'dictionary-language',
         'replace-category',
         'release-accelerate-position',
         'time-format',
         'bilingual-style',
+        'groups-sort',
         'groups-backend',
         'update-interval'
       ])
       expect(wrapper.text()).not.toContain('快捷键')
+    })
+
+    it('从仓库工具栏跳转时打开增强设置并聚焦分组排序', async () => {
+      const previous = location.href
+      try {
+        history.replaceState(null, '', '#groups-sort')
+        const wrapper = await render()
+        expect(visiblePanels(wrapper)).toEqual(['增强设置'])
+        const field = wrapper.get('[data-test="groups-sort"]')
+        expect(field.isVisible()).toBe(true)
+        await vi.waitFor(() => expect(document.activeElement).toBe(field.element))
+      } finally {
+        history.replaceState(null, '', previous)
+      }
     })
 
     it('汉化开关在汉化设置顶部，默认开启，改动即时保存', async () => {
@@ -361,6 +377,7 @@ describe.skipIf(!App)('设置页组件', () => {
           'Time format',
           'Display style',
           'Scope',
+          'Group order',
           'Storage',
           'Updates',
           'About'
@@ -388,6 +405,7 @@ describe.skipIf(!App)('设置页组件', () => {
           '時間格式',
           '對照樣式',
           '範圍',
+          '分組排序',
           '儲存位置',
           '更新',
           '關於'

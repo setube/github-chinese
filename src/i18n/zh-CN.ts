@@ -317,6 +317,11 @@ const zhCN = {
   groupsEnable: '存储库分组',
   groupsOrgs: '在组织的存储库页启用',
   groupsOthers: '在他人主页的存储库页启用',
+  groupsSort: '分组排序',
+  groupsSortGithub: '跟随 GitHub',
+  groupsSortName: '按名称',
+  groupsSortUpdated: '按最近更新',
+  groupsSortCustom: '自定义',
   groupsAbout: '说明',
   groupsNoteWhere:
     '在自己主页的「存储库」标签页、组织的存储库页与新版仓库页（github.com/repos），以可折叠的分组显示存储库；「分组 / 原始」可随时切回 GitHub 的列表。',

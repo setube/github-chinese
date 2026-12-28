@@ -319,6 +319,11 @@ export default {
   groupsEnable: '儲存庫分組',
   groupsOrgs: '在組織的儲存庫頁啟用',
   groupsOthers: '在他人首頁的儲存庫頁啟用',
+  groupsSort: '分組排序',
+  groupsSortGithub: '跟隨 GitHub',
+  groupsSortName: '依名稱',
+  groupsSortUpdated: '依最近更新',
+  groupsSortCustom: '自訂',
   groupsAbout: '說明',
   groupsNoteWhere:
     '在自己首頁的「儲存庫」標籤頁、組織的儲存庫頁與新版儲存庫頁（github.com/repos），以可摺疊的分組顯示儲存庫；「分組 / 原始」可隨時切回 GitHub 的清單。',

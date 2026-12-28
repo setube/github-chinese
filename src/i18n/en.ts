@@ -319,6 +319,11 @@ export default {
   groupsEnable: 'Repository groups',
   groupsOrgs: 'Enable on organization repository pages',
   groupsOthers: "Enable on other people's repository tabs",
+  groupsSort: 'Group order',
+  groupsSortGithub: 'Follow GitHub',
+  groupsSortName: 'Name',
+  groupsSortUpdated: 'Recently updated',
+  groupsSortCustom: 'Custom',
   groupsAbout: 'About',
   groupsNoteWhere:
     "Shows repositories in collapsible groups on your own Repositories tab, on organization repository pages and on the repository dashboard (github.com/repos); the Grouped / Original switch brings GitHub's list back at any time.",
