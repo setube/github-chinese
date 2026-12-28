@@ -14,6 +14,18 @@ const base: OwnerGroups = {
 }
 
 describe('配置仓库的三方合并', () => {
+  it('本地只调整顺序，远端修改归属时两者都保留', () => {
+    const local = { ...base, groups: [...base.groups].reverse() }
+    const remote = { ...base, assign: { ...base.assign, '3': A } }
+    expect(changedOwners({ octo: base }, { octo: local })).toEqual(['octo'])
+    expect(mergeOwner(base, local, remote)).toEqual({ groups: local.groups, assign: remote.assign })
+  })
+
+  it('同级分组两端顺序冲突时触发备份', () => {
+    const make = (...ids: string[]) => ({ groups: ids.map(id => ({ id, name: id })), assign: {} })
+    expect(mergeOwner(make(A, B, C), make(B, A, C), make(A, C, B))).toBeNull()
+  })
+
   it('一边没改取另一边；两边改成一样的照收', () => {
     const changed: OwnerGroups = { ...base, assign: { ...base.assign, '3': A } }
     expect(mergeOwner(base, base, changed)).toEqual(changed)
