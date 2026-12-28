@@ -62,10 +62,18 @@ function mergeOrder(groups: GroupDef[], base: OwnerGroups, local: OwnerGroups, r
     const left = shared(l)
     const right = shared(r)
     if (left !== before && right !== before && left !== right) return false
-    // 一端有新分组时也保留它的插入位置，另一端新增的分组接在后面。
-    const localFirst = left !== before || (right === before && l.length > common.size && r.length === common.size)
-    const ids = new Set(localFirst ? [...l, ...r] : [...r, ...l])
-    const sorted = [...ids].map(id => byId.get(id)!)
+    // 以本次改了共有顺序的一侧为基准（都没改取远端），另一侧新加的分组按它前面最近的共有分组插回原位置
+    const localChanged = left !== before
+    const basis = localChanged ? l : r
+    const other = localChanged ? r : l
+    const ids = [...basis]
+    // 倒序插入：同一锚点下有多个新分组时，前后次序不倒
+    for (const id of [...other].reverse()) {
+      if (common.has(id) || ids.includes(id)) continue
+      const anchor = other.slice(0, other.indexOf(id)).reverse().find(x => common.has(x))
+      ids.splice(anchor === undefined ? 0 : ids.indexOf(anchor) + 1, 0, id)
+    }
+    const sorted = ids.map(id => byId.get(id)!)
     let index = 0
     for (const [i, group] of groups.entries()) if (group.parent === parent) groups[i] = sorted[index++]!
   }
